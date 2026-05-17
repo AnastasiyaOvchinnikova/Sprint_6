@@ -1,8 +1,6 @@
-import pytest
 import allure
-from selenium.webdriver.support.wait import WebDriverWait
-from selenium.webdriver.support import expected_conditions as EC
 from pages.main_page import MainPage
+from config import BASE_URL
 
 
 class TestRedirect:
@@ -11,40 +9,28 @@ class TestRedirect:
     @allure.title("Проверка редиректа по логотипу 'Самокат'")
     @allure.description("Кликаем на логотип 'Самоката' и проверяем, что открывается главная страница")
     def test_scooter_logo_redirects_to_main(self, driver):
-
         main_page = MainPage(driver)
-        
         main_page.close_cookie_banner()
-        
-        driver.get("https://qa-scooter.praktikum-services.ru/order")
-        
+        main_page.open_order_page()
         main_page.click_scooter_logo()
         
-        assert driver.current_url == "https://qa-scooter.praktikum-services.ru/"
+        assert main_page.get_current_url() == BASE_URL
 
     @allure.title("Проверка редиректа по логотипу 'Яндекс'")
     @allure.description("Кликаем на логотип Яндекса и проверяем, что в новом окне открывается Дзен")
     def test_yandex_logo_opens_dzen_in_new_window(self, driver):
-
         main_page = MainPage(driver)
-        wait = WebDriverWait(driver, 10)
-
         main_page.close_cookie_banner()
 
-        original_window = driver.current_window_handle
-
+        original_window = main_page.get_current_window_handle()
         main_page.click_yandex_logo()
 
-        wait.until(EC.number_of_windows_to_be(2))
+        main_page.wait_for_number_of_windows(2)
+        main_page.switch_to_new_window(original_window)
 
-        for window_handle in driver.window_handles:
-            if window_handle != original_window:
-                driver.switch_to.window(window_handle)
-                break
+        main_page.wait_for_url_change("about:blank")
 
-        wait.until(EC.url_changes("about:blank"))
+        assert "dzen.ru" in main_page.get_current_url(), f"Открылся не Дзен, а {main_page.get_current_url()}"
 
-        assert "dzen.ru" in driver.current_url, f"Открылся не Дзен, а {driver.current_url}"
-
-        driver.close()
-        driver.switch_to.window(original_window)
+        main_page.close_current_window()
+        main_page.switch_to_window(original_window)

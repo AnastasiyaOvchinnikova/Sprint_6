@@ -1,93 +1,107 @@
-from selenium.webdriver.support.wait import WebDriverWait
+import allure
 from selenium.webdriver.support import expected_conditions as EC
 from locators.main_page_locators import MainPageLocators
+from pages.base_page import BasePage
+from config import ORDER_URL
 
 
-class MainPage:
+class MainPage(BasePage):
     def __init__(self, driver):
-        self.driver = driver
-        self.wait = WebDriverWait(driver, 10)
+        super().__init__(driver)
 
-
+    @allure.step("Закрыть баннер с куками")
     def close_cookie_banner(self):
-        """Закрывает баннер с куками, если он есть"""
         try:
-            cookie_button = self.wait.until(EC.element_to_be_clickable(MainPageLocators.COOKIE_BUTTON))
-            cookie_button.click()
+            self.click(MainPageLocators.COOKIE_BUTTON)
         except:
-            pass  # если баннера нет — просто идём дальше
+            pass
+
     # === КНОПКИ ЗАКАЗА ===
-    
+
+    @allure.step("Нажать на кнопку 'Заказать' ({button_type})")
     def click_order_button(self, button_type):
-        """
-        button_type: "top" - верхняя кнопка, "bottom" - нижняя
-        """
         if button_type == "top":
-            button = self.wait.until(EC.element_to_be_clickable(MainPageLocators.ORDER_BUTTON_TOP))
+            self.click(MainPageLocators.ORDER_BUTTON_TOP)
         else:
-            button = self.wait.until(EC.element_to_be_clickable(MainPageLocators.ORDER_BUTTON_BOTTOM))
-        button.click()
+            element = self.wait.until(EC.element_to_be_clickable(MainPageLocators.ORDER_BUTTON_BOTTOM))
+            element.click()
 
     # === ЛОГОТИПЫ ===
     
+    @allure.step("Кликнуть на логотип 'Самокат'")
     def click_scooter_logo(self):
-        """Клик по логотипу 'Самокат'"""
-        logo = self.wait.until(EC.element_to_be_clickable(MainPageLocators.SCOOTER_LOGO))
-        logo.click()
+        self.click(MainPageLocators.SCOOTER_LOGO)
 
+    @allure.step("Кликнуть на логотип 'Яндекс'")
     def click_yandex_logo(self):
-        """Клик по логотипу 'Яндекс'"""
-        logo = self.wait.until(EC.element_to_be_clickable(MainPageLocators.YANDEX_LOGO))
-        logo.click()
+        self.click(MainPageLocators.YANDEX_LOGO)
 
     # === ВОПРОСЫ О ВАЖНОМ (FAQ) ===
     
-    def click_faq_question_1(self):
-        self.wait.until(EC.element_to_be_clickable(MainPageLocators.FAQ_QUESTION_1)).click()
-
-    def click_faq_question_2(self):
-        self.wait.until(EC.element_to_be_clickable(MainPageLocators.FAQ_QUESTION_2)).click()
-
-    def click_faq_question_3(self):
-        self.wait.until(EC.element_to_be_clickable(MainPageLocators.FAQ_QUESTION_3)).click()
-
-    def click_faq_question_4(self):
-        self.wait.until(EC.element_to_be_clickable(MainPageLocators.FAQ_QUESTION_4)).click()
-
-    def click_faq_question_5(self):
-        self.wait.until(EC.element_to_be_clickable(MainPageLocators.FAQ_QUESTION_5)).click()
-
-    def click_faq_question_6(self):
-        self.wait.until(EC.element_to_be_clickable(MainPageLocators.FAQ_QUESTION_6)).click()
-
-    def click_faq_question_7(self):
-        self.wait.until(EC.element_to_be_clickable(MainPageLocators.FAQ_QUESTION_7)).click()
-
-    def click_faq_question_8(self):
-        self.wait.until(EC.element_to_be_clickable(MainPageLocators.FAQ_QUESTION_8)).click()
+    @allure.step("Кликнуть на вопрос FAQ под индексом {index}")
+    def click_faq_question(self, index):
+        questions = [
+            MainPageLocators.FAQ_QUESTION_1,
+            MainPageLocators.FAQ_QUESTION_2,
+            MainPageLocators.FAQ_QUESTION_3,
+            MainPageLocators.FAQ_QUESTION_4,
+            MainPageLocators.FAQ_QUESTION_5,
+            MainPageLocators.FAQ_QUESTION_6,
+            MainPageLocators.FAQ_QUESTION_7,
+            MainPageLocators.FAQ_QUESTION_8,
+        ]
+        self.click(questions[index])
 
     # === ПОЛУЧЕНИЕ ТЕКСТА ОТВЕТОВ ===
     
-    def get_faq_answer_1(self):
-        return self.wait.until(EC.visibility_of_element_located(MainPageLocators.FAQ_ANSWER_1)).text
+    @allure.step("Получить текст ответа FAQ под индексом {index}")
+    def get_faq_answer(self, index):
+        answers = [
+            MainPageLocators.FAQ_ANSWER_1,
+            MainPageLocators.FAQ_ANSWER_2,
+            MainPageLocators.FAQ_ANSWER_3,
+            MainPageLocators.FAQ_ANSWER_4,
+            MainPageLocators.FAQ_ANSWER_5,
+            MainPageLocators.FAQ_ANSWER_6,
+            MainPageLocators.FAQ_ANSWER_7,
+            MainPageLocators.FAQ_ANSWER_8,
+        ]
+        return self.get_text(answers[index])
 
-    def get_faq_answer_2(self):
-        return self.wait.until(EC.visibility_of_element_located(MainPageLocators.FAQ_ANSWER_2)).text
+    @allure.step("Открыть страницу заказа")
+    def open_order_page(self):
+        self.driver.get(ORDER_URL)
 
-    def get_faq_answer_3(self):
-        return self.wait.until(EC.visibility_of_element_located(MainPageLocators.FAQ_ANSWER_3)).text
+    @allure.step("Получить текущий URL")
+    def get_current_url(self):
+        return self.driver.current_url
 
-    def get_faq_answer_4(self):
-        return self.wait.until(EC.visibility_of_element_located(MainPageLocators.FAQ_ANSWER_4)).text
+    @allure.step("Переключиться на новое окно")
+    def switch_to_new_window(self, original_window):
+        for window_handle in self.driver.window_handles:
+            if window_handle != original_window:
+                self.driver.switch_to.window(window_handle)
+                return True
+        return False
 
-    def get_faq_answer_5(self):
-        return self.wait.until(EC.visibility_of_element_located(MainPageLocators.FAQ_ANSWER_5)).text
+    @allure.step("Закрыть текущее окно")
+    def close_current_window(self):
+        self.driver.close()
 
-    def get_faq_answer_6(self):
-        return self.wait.until(EC.visibility_of_element_located(MainPageLocators.FAQ_ANSWER_6)).text
+    @allure.step("Переключиться на окно {window_handle}")
+    def switch_to_window(self, window_handle):
+        self.driver.switch_to.window(window_handle)
 
-    def get_faq_answer_7(self):
-        return self.wait.until(EC.visibility_of_element_located(MainPageLocators.FAQ_ANSWER_7)).text
+    @allure.step("Получить хэндл текущего окна")
+    def get_current_window_handle(self):
+        """Получить хэндл текущего окна"""
+        return self.driver.current_window_handle
 
-    def get_faq_answer_8(self):
-        return self.wait.until(EC.visibility_of_element_located(MainPageLocators.FAQ_ANSWER_8)).text
+    @allure.step("Ожидать количество окон: {count}")
+    def wait_for_number_of_windows(self, count):
+        """Ожидать, что откроется определённое количество окон"""
+        self.wait.until(EC.number_of_windows_to_be(count))
+
+    @allure.step("Ожидать, что URL изменится с {old_url}")
+    def wait_for_url_change(self, old_url):
+        self.wait.until(EC.url_changes(old_url))

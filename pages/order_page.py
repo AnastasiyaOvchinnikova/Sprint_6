@@ -3,77 +3,83 @@ from selenium.webdriver.support import expected_conditions as EC
 from selenium.webdriver.common.keys import Keys
 from selenium.webdriver.common.by import By
 from locators.order_page_locators import OrderPageLocators
+from pages.base_page import BasePage
+import allure
 
 
-class OrderPage:
+class OrderPage(BasePage):
     def __init__(self, driver):
-        self.driver = driver
-        self.wait = WebDriverWait(driver, 10)
+        super().__init__(driver)
 
     # === ТЕКСТОВЫЕ ПОЛЯ (простой ввод) ===
+    @allure.step("Заполнить поле 'Имя' значением {name}")
     def fill_name(self, name):
-        self.wait.until(EC.element_to_be_clickable(OrderPageLocators.NAME_FIELD)).send_keys(name)
+        self.send_keys(OrderPageLocators.NAME_FIELD, name)
 
+    @allure.step("Заполнить поле 'Фамилия' значением {surname}")
     def fill_surname(self, surname):
-        self.wait.until(EC.element_to_be_clickable(OrderPageLocators.SURNAME_FIELD)).send_keys(surname)
+        self.send_keys(OrderPageLocators.SURNAME_FIELD, surname)
 
+    @allure.step("Заполнить поле 'Адрес' значением {address}")
     def fill_address(self, address):
-        self.wait.until(EC.element_to_be_clickable(OrderPageLocators.ADDRESS_FIELD)).send_keys(address)
+        self.send_keys(OrderPageLocators.ADDRESS_FIELD, address)
 
+    @allure.step("Заполнить поле 'Телефон' значением {phone}")
     def fill_phone(self, phone):
-        self.wait.until(EC.element_to_be_clickable(OrderPageLocators.PHONE_FIELD)).send_keys(phone)
+        self.send_keys(OrderPageLocators.PHONE_FIELD, phone)
 
+    @allure.step("Заполнить поле 'Комментарий' значением {comment}")
     def fill_comment(self, comment):
-        self.wait.until(EC.element_to_be_clickable(OrderPageLocators.COMMENT_FIELD)).send_keys(comment)
+        self.send_keys(OrderPageLocators.COMMENT_FIELD, comment)
 
     # === ПОЛЕ С ВЫПАДАЮЩИМ СПИСКОМ (МЕТРО) ===
+    @allure.step("Выбрать станцию метро: {metro_station}")
     def select_metro(self, metro_station):
-        """Выбор станции метро"""
-        field = self.wait.until(EC.element_to_be_clickable(OrderPageLocators.METRO_FIELD))
-        field.click()
+        self.click(OrderPageLocators.METRO_FIELD)
+        field = self.find_element(OrderPageLocators.METRO_FIELD)
         field.send_keys(metro_station)
-        
-        # Ждём появления варианта в выпадающем списке и кликаем
+
         station = (By.XPATH, f"//div[text()='{metro_station}']")
         self.wait.until(EC.visibility_of_element_located(station))
-        self.wait.until(EC.element_to_be_clickable(station)).click()
+        self.click(station)
 
     # === ПОЛЕ С КАЛЕНДАРЁМ (ДАТА) ===
+    @allure.step("Заполнить поле 'Дата' значением {date}")
     def fill_date(self, date):
-        """Ввод даты и закрытие календаря"""
-        date_field = self.wait.until(EC.element_to_be_clickable(OrderPageLocators.DATE_FIELD))
-        date_field.click()
+        self.click(OrderPageLocators.DATE_FIELD)
+        date_field = self.find_element(OrderPageLocators.DATE_FIELD)
         date_field.clear()
         date_field.send_keys(date)
-        date_field.send_keys(Keys.ENTER)  # закрываем календарь
+        date_field.send_keys(Keys.ENTER)
 
     # === ВЫПАДАЮЩИЙ СПИСОК (СРОК АРЕНДЫ) ===
+    @allure.step("Выбрать срок аренды: {period}")
     def select_rental_period(self, period):
-        """Выбор срока аренды из выпадающего списка"""
-        # Клик по полю, чтобы открыть список
-        self.wait.until(EC.element_to_be_clickable(OrderPageLocators.RENTAL_PERIOD)).click()
-        
-        # Выбор нужного варианта
+        self.click(OrderPageLocators.RENTAL_PERIOD)
         period_option = (By.XPATH, f"//div[text()='{period}']")
-        self.wait.until(EC.element_to_be_clickable(period_option)).click()
+        self.click(period_option)
 
     # === ЧЕКБОКСЫ (ЦВЕТ) ===
+    @allure.step("Выбрать цвет самоката: {color}")
     def select_color(self, color):
-        """color: "black" - чёрный, "grey" - серый"""
         if color == "black":
-            self.wait.until(EC.element_to_be_clickable(OrderPageLocators.CHECKBOX_BLACK)).click()
+            self.click(OrderPageLocators.CHECKBOX_BLACK)
         else:
-            self.wait.until(EC.element_to_be_clickable(OrderPageLocators.CHECKBOX_GREY)).click()
+            self.click(OrderPageLocators.CHECKBOX_GREY)
 
     # === КНОПКИ ===
+    @allure.step("Нажать кнопку 'Далее'")
     def click_next(self):
-        self.wait.until(EC.element_to_be_clickable(OrderPageLocators.NEXT_BUTTON)).click()
+        self.click(OrderPageLocators.NEXT_BUTTON)
 
+    @allure.step("Нажать кнопку 'Заказать'")
     def click_order(self):
-        self.wait.until(EC.element_to_be_clickable(OrderPageLocators.ORDER_BUTTON)).click()
+        self.click(OrderPageLocators.ORDER_BUTTON)
 
+    @allure.step("Подтвердить заказ (кнопка 'Да')")
     def confirm_order(self):
-        self.wait.until(EC.element_to_be_clickable(OrderPageLocators.CONFIRM_YES_BUTTON)).click()
+        self.click(OrderPageLocators.CONFIRM_YES_BUTTON)
 
+    @allure.step("Проверить, что появилось окно об успешном заказе")
     def is_success_modal_displayed(self):
-        return self.wait.until(EC.visibility_of_element_located(OrderPageLocators.SUCCESS_MESSAGE)).is_displayed()
+        return self.is_displayed(OrderPageLocators.SUCCESS_MESSAGE)
